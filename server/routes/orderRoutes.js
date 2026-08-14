@@ -1,14 +1,66 @@
 const express = require('express');
-const { createOrder, getMyOrders, updateOrderStatus } = require('../controllers/orderController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
+
+const {
+  createOrder,
+  getMyOrders,
+  getAllOrders,
+  getOrder,
+  updateOrderStatus,
+} = require('../controllers/orderController');
+
+const {
+  protect,
+  adminOnly,
+} = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-router.route('/')
-  .post(protect, createOrder)
-  .get(protect, getMyOrders);
+// =====================================================
+// CREATE ORDER
+// =====================================================
+router.post(
+  '/',
+  protect,
+  createOrder
+);
 
-router.route('/:id/status')
-  .put(protect, adminOnly, updateOrderStatus);
+// =====================================================
+// GET ALL ORDERS - ADMIN
+// IMPORTANT: Keep /all before /:id
+// =====================================================
+router.get(
+  '/all',
+  protect,
+  adminOnly,
+  getAllOrders
+);
+
+// =====================================================
+// GET MY ORDERS - LOGGED-IN USER
+// =====================================================
+router.get(
+  '/',
+  protect,
+  getMyOrders
+);
+
+// =====================================================
+// UPDATE ORDER STATUS - ADMIN
+// =====================================================
+router.put(
+  '/:id/status',
+  protect,
+  adminOnly,
+  updateOrderStatus
+);
+
+// =====================================================
+// GET SINGLE ORDER
+// =====================================================
+router.get(
+  '/:id',
+  protect,
+  getOrder
+);
 
 module.exports = router;

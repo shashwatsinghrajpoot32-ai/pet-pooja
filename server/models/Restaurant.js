@@ -26,7 +26,7 @@ const restaurantSchema = new mongoose.Schema({
     type: Number,
     min: [1, 'Rating must be at least 1'],
     max: [5, 'Rating cannot be more than 5'],
-    default: 0
+    default: 1
   },
   deliveryTime: {
     type: Number, // in minutes

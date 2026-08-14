@@ -8,23 +8,49 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Use memory storage — we pipe the buffer to Cloudinary manually
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed'));
+    }
+  },
+});
 
 const uploadToCloudinary = (buffer, folder) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
         folder: `pet-pooja/${folder}`,
-        transformation: [{ width: 1200, crop: 'limit', quality: 'auto' }],
+        resource_type: 'image',
+        transformation: [
+          {
+            width: 1200,
+            crop: 'limit',
+            quality: 'auto',
+          },
+        ],
       },
       (error, result) => {
-        if (result) resolve(result);
-        else reject(error);
+        if (error) {
+          reject(error);
+        } else {
+          resolve(result);
+        }
       }
     );
+
     streamifier.createReadStream(buffer).pipe(stream);
   });
 };
 
-module.exports = { cloudinary, upload, uploadToCloudinary };
+module.exports = {
+  cloudinary,
+  upload,
+  uploadToCloudinary,
+};
