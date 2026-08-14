@@ -31,7 +31,7 @@ const OrderTracking = () => {
     fetchOrder();
 
     // Socket.IO for real-time updates
-    const socket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000');
+    const socket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'https://pet-pooja-api-934i.onrender.com/api');
     socket.on('orderStatusUpdated', (data) => {
       if (data.orderId === id) {
         setOrder(prev => prev ? { ...prev, orderStatus: data.status } : prev);
