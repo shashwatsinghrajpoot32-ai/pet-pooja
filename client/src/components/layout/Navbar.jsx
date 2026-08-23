@@ -137,9 +137,17 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <Link to="/login" className="btn-primary !py-2 !px-4 text-sm">
-                Sign In
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login?type=admin"
+                  className="hidden sm:block text-secondary-light hover:text-secondary font-medium text-sm px-3 py-2 rounded-xl hover:bg-gray-100 transition-all"
+                >
+                  Admin Login
+                </Link>
+                <Link to="/login" className="btn-primary !py-2 !px-4 text-sm">
+                  Sign In
+                </Link>
+              </div>
             )}
 
             {/* Mobile Menu Toggle */}
@@ -172,6 +180,11 @@ const Navbar = () => {
           <Link to="/search" className="flex items-center gap-2 h-11 font-medium text-sm text-secondary hover:bg-gray-50 rounded-xl px-3 transition-colors">
             <Search size={16} /> Search
           </Link>
+          {!user && (
+            <Link to="/login?type=admin" className="flex items-center h-11 font-medium text-sm text-secondary hover:bg-gray-50 rounded-xl px-3 transition-colors">
+              Admin Login
+            </Link>
+          )}
         </div>
       )}
     </nav>

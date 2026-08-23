@@ -23,6 +23,7 @@ import MyOrders from './pages/MyOrders';
 import OrderTracking from './pages/OrderTracking';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminRoute from './components/layout/AdminRoute';
 
 const App = () => {
   return (
@@ -111,7 +112,11 @@ const App = () => {
                   {/* Admin */}
                   <Route
                     path="/admin"
-                    element={<AdminDashboard />}
+                    element={
+                      <AdminRoute>
+                        <AdminDashboard />
+                      </AdminRoute>
+                    }
                   />
 
                 </Routes>

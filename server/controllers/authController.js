@@ -87,6 +87,46 @@ exports.login = async (req, res) => {
   }
 };
 
+// @desc    Promote an existing user to ADMIN using a one-time secret key
+// @route   POST /api/auth/promote-admin
+// @access  Public (guarded by ADMIN_SETUP_KEY env var)
+exports.promoteToAdmin = async (req, res) => {
+  try {
+    const { email, secretKey } = req.body;
+
+    if (!process.env.ADMIN_SETUP_KEY) {
+      return res.status(500).json({
+        success: false,
+        message: 'ADMIN_SETUP_KEY is not configured on the server',
+      });
+    }
+
+    if (!secretKey || secretKey !== process.env.ADMIN_SETUP_KEY) {
+      return res.status(403).json({ success: false, message: 'Invalid secret key' });
+    }
+
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+
+    const user = await User.findOne({ email: email.trim() });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'No user found with that email. Register first.' });
+    }
+
+    user.role = 'ADMIN';
+    await user.save();
+
+    res.json({
+      success: true,
+      message: `${user.email} is now an admin. Please log in again from the Admin Login tab.`,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Get current user data
 // @route   GET /api/auth/me
 // @access  Private

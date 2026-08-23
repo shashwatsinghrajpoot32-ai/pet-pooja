@@ -1,4 +1,5 @@
 const Category = require('../models/Category');
+const { uploadToCloudinary } = require('../config/cloudinary');
 
 const DEFAULT_CATEGORIES = [
   {
@@ -126,9 +127,23 @@ exports.createCategory = async (req, res) => {
       });
     }
 
+    // ------------------------------
+    // Upload image to Cloudinary (if a file was sent)
+    // ------------------------------
+    let finalImageUrl = imageUrl || 'no-photo.jpg';
+
+    if (req.file) {
+      const result = await uploadToCloudinary(
+        req.file.buffer,
+        'categories'
+      );
+
+      finalImageUrl = result.secure_url;
+    }
+
     const category = await Category.create({
       name: name.trim(),
-      imageUrl: imageUrl || 'no-photo.jpg',
+      imageUrl: finalImageUrl,
     });
 
     res.status(201).json({
@@ -167,7 +182,14 @@ exports.updateCategory = async (req, res) => {
       category.name = name.trim();
     }
 
-    if (imageUrl !== undefined) {
+    if (req.file) {
+      const result = await uploadToCloudinary(
+        req.file.buffer,
+        'categories'
+      );
+
+      category.imageUrl = result.secure_url;
+    } else if (imageUrl !== undefined) {
       category.imageUrl = imageUrl;
     }
 

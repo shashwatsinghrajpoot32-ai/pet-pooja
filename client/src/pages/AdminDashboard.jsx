@@ -13,6 +13,7 @@ import {
   LogOut,
   Check,
   X,
+  LayoutGrid,
 } from 'lucide-react';
 
 import api from '../services/api';
@@ -358,6 +359,12 @@ const AdminDashboard = () => {
         }`;
       }
 
+      if (modalType === 'category') {
+        endpoint = `/categories${
+          form._id ? `/${form._id}` : ''
+        }`;
+      }
+
       // ======================================
       // API REQUEST
       // ======================================
@@ -425,6 +432,7 @@ const AdminDashboard = () => {
         food: 'foods',
         offer: 'offers',
         banner: 'banners',
+        category: 'categories',
       };
 
       await api.delete(
@@ -508,6 +516,11 @@ const AdminDashboard = () => {
       key: 'foods',
       label: 'Food',
       icon: UtensilsCrossed,
+    },
+    {
+      key: 'categories',
+      label: 'Categories',
+      icon: LayoutGrid,
     },
     {
       key: 'offers',
@@ -1205,6 +1218,116 @@ const AdminDashboard = () => {
                 </tbody>
 
               </table>
+
+            </div>
+
+          </div>
+        )}
+
+
+        {/* ====================================
+            CATEGORIES
+        ==================================== */}
+
+        {activeTab === 'categories' && (
+          <div className="animate-fade-in-up">
+
+            <div className="flex items-center justify-between mb-6">
+
+              <div>
+                <h1 className="text-2xl font-black text-secondary">
+                  Categories
+                </h1>
+                <p className="text-secondary-light text-sm mt-1">
+                  These show up as the craving icons on the home page (Pizza, Salad, Biryani...)
+                </p>
+              </div>
+
+              <button
+                onClick={() =>
+                  openModal('category')
+                }
+                className="btn-primary"
+              >
+                <Plus size={16} />
+                Add Category
+              </button>
+
+            </div>
+
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+
+              {categories.length === 0 ? (
+
+                <p className="text-secondary-light col-span-4 text-center py-12">
+                  No categories yet. Add your first one!
+                </p>
+
+              ) : (
+
+                categories.map((category) => (
+
+                  <div
+                    key={category._id}
+                    className="card p-4 flex flex-col items-center text-center gap-3"
+                  >
+
+                    <div className="w-16 h-16 bg-primary/10 rounded-2xl overflow-hidden flex items-center justify-center text-3xl">
+
+                      {category.imageUrl &&
+                      category.imageUrl !== 'no-photo.jpg' ? (
+
+                        <img
+                          src={category.imageUrl}
+                          alt={category.name}
+                          className="w-full h-full object-cover"
+                        />
+
+                      ) : (
+
+                        <span>🍽️</span>
+
+                      )}
+
+                    </div>
+
+                    <span className="font-semibold text-secondary text-sm">
+                      {category.name}
+                    </span>
+
+                    <div className="flex gap-2">
+
+                      <button
+                        onClick={() =>
+                          openModal(
+                            'category',
+                            category
+                          )
+                        }
+                        className="w-8 h-8 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-100 transition-colors"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleDelete(
+                            'category',
+                            category._id
+                          )
+                        }
+                        className="w-8 h-8 bg-red-50 text-error rounded-xl flex items-center justify-center hover:bg-red-100 transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                ))
+              )}
 
             </div>
 
@@ -2310,6 +2433,64 @@ const AdminDashboard = () => {
                     }
                     className="input-field"
                   />
+
+                </>
+              )}
+
+
+              {/* ==================================
+                  CATEGORY FIELDS
+              ================================== */}
+
+              {modalType === 'category' && (
+                <>
+
+                  <input
+                    name="name"
+                    value={form.name || ''}
+                    onChange={handleFormChange}
+                    placeholder="Category Name (e.g. Salad, Pizza) *"
+                    className="input-field"
+                    required
+                  />
+
+                  <label className="block text-sm font-semibold text-secondary mb-1">
+                    Category Image
+                  </label>
+
+                  <input
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                    onChange={handleFormChange}
+                    className="input-field"
+                  />
+
+                  {/* Current Image */}
+                  {form.imageUrl &&
+                    form.imageUrl !== 'no-photo.jpg' &&
+                    !imageFile && (
+                      <div className="mt-3">
+
+                        <p className="text-xs text-secondary-light mb-2">
+                          Current Image
+                        </p>
+
+                        <img
+                          src={form.imageUrl}
+                          alt={form.name || 'Category'}
+                          className="w-20 h-20 object-cover rounded-xl"
+                        />
+
+                      </div>
+                    )}
+
+                  {/* New Image */}
+                  {imageFile && (
+                    <p className="text-xs text-green-600 mt-2">
+                      New image selected: {imageFile.name}
+                    </p>
+                  )}
 
                 </>
               )}
